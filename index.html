@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="vi" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trắc Nghiệm Tiếng Anh 9 - Vocab 3</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&amp;display=swap" rel="stylesheet">
+  <style>
+html,body{height:100%;margin:0;font-family:'Nunito',sans-serif}
+*{box-sizing:border-box}
+.screen{display:none}.screen.active{display:flex;flex-direction:column}
+.opt-btn{transition:all .2s}
+.opt-btn:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.opt-btn.selected{ring:3px;transform:scale(1.02)}
+.correct-highlight{background:#d1fae5!important;border-color:#10b981!important}
+.wrong-highlight{background:#fee2e2!important;border-color:#ef4444!important}
+.fade-in{animation:fadeIn .4s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+.blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.3;z-index:0}
+.q-num{min-width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:50%;font-weight:700;font-size:14px;cursor:pointer;transition:all .2s}
+.timer-bar{height:4px;transition:width 1s linear}
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js" type="text/javascript"></script>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full overflow-auto" style="background:#0f172a">
+  <div id="app" class="h-full w-full relative overflow-auto">
+   <div class="blob" style="width:300px;height:300px;background:#6366f1;top:-50px;left:-50px"></div>
+   <div class="blob" style="width:250px;height:250px;background:#ec4899;bottom:10%;right:-30px"></div>
+   <div class="blob" style="width:200px;height:200px;background:#14b8a6;top:40%;left:30%"></div>
+   <div id="loginScreen" class="screen active min-h-full items-center justify-center p-4 relative z-10">
+    <div class="bg-white/10 backdrop-blur-sm border border-white/20 rounded-3xl p-8 w-full max-w-md fade-in">
+     <div class="text-center mb-6">
+      <div class="text-5xl mb-3">
+       📝
+      </div>
+      <h1 id="mainTitle" class="text-2xl font-900 text-white mb-1">TRẮC NGHIỆM TIẾNG ANH 9 VÀO 10</h1>
+      <p id="mainSubtitle" class="text-indigo-300 font-600">Vocab 4 - Từ Vựng (109 câu)</p>
+     </div>
+     <div class="space-y-4">
+      <div><label class="text-white/80 text-sm font-600 mb-1 block">Họ và tên</label> <input id="nameInput" type="text" placeholder="Nhập họ tên..." class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white placeholder-white/40 focus:outline-none focus:border-indigo-400 focus:bg-white/15 transition">
+      </div>
+      <div><label class="text-white/80 text-sm font-600 mb-1 block">Lớp</label> <input id="classInput" type="text" placeholder="VD: 9A1" class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white placeholder-white/40 focus:outline-none focus:border-indigo-400 focus:bg-white/15 transition">
+      </div>
+      <div id="loginError" class="text-red-400 text-sm hidden">
+       Vui lòng nhập đầy đủ họ tên và lớp!
+      </div><button id="startBtn" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-700 text-lg hover:from-indigo-600 hover:to-purple-700 transition-all hover:shadow-lg hover:shadow-indigo-500/30 active:scale-95">🚀 Bắt đầu làm bài</button>
+     </div><button id="viewResultsBtn" class="w-full mt-3 py-2 rounded-xl bg-white/5 border border-white/10 text-white/60 text-sm hover:bg-white/10 transition">📊 Xem bảng tổng hợp</button>
+    </div>
+   </div>
+   <div id="quizScreen" class="screen min-h-full relative z-10">
+    <div class="sticky top-0 z-20 bg-slate-900/90 backdrop-blur-md border-b border-white/10 px-4 py-3">
+     <div class="max-w-3xl mx-auto flex items-center justify-between">
+      <div class="text-white font-700 text-sm">
+       <span id="studentLabel"></span>
+      </div>
+      <div id="timerDisplay" class="text-indigo-300 font-700 text-sm">
+       ⏱ 00:00
+      </div>
+     </div>
+     <div class="max-w-3xl mx-auto mt-2">
+      <div class="bg-white/10 rounded-full h-2 overflow-hidden">
+       <div id="progressBar" class="h-full bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full transition-all duration-300" style="width:0%"></div>
+      </div>
+      <div class="text-white/50 text-xs mt-1 text-center">
+       <span id="answeredCount">0</span>/109 câu đã trả lời
+      </div>
+     </div>
+    </div>
+    <div class="max-w-3xl mx-auto px-4 py-3">
+     <div id="qNav" class="flex flex-wrap gap-1.5 justify-center"></div>
+    </div>
+    <div id="questionsContainer" class="max-w-3xl mx-auto px-4 pb-6 space-y-5 flex-1"></div>
+    <div class="sticky bottom-0 z-20 bg-slate-900/90 backdrop-blur-md border-t border-white/10 p-4">
+     <div class="max-w-3xl mx-auto"><button id="submitBtn" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-700 text-lg hover:from-emerald-600 hover:to-teal-700 transition-all active:scale-95">✅ Nộp bài</button>
+     </div>
+    </div>
+   </div>
+   <div id="resultScreen" class="screen min-h-full items-center p-4 relative z-10">
+    <div class="w-full max-w-3xl mx-auto py-8 fade-in">
+     <div class="bg-white/10 backdrop-blur-sm border border-white/20 rounded-3xl p-6 text-center mb-6">
+      <div class="text-5xl mb-2" id="resultEmoji">
+       🎉
+      </div>
+      <h2 class="text-white text-2xl font-800 mb-1">Kết quả bài làm</h2>
+      <p id="resultName" class="text-indigo-300 font-600"></p>
+      <div class="flex justify-center gap-6 mt-4">
+       <div class="bg-white/10 rounded-2xl px-6 py-4">
+        <div id="resultCorrect" class="text-3xl font-900 text-emerald-400"></div>
+        <div class="text-white/60 text-xs">
+         Câu đúng / 109
+        </div>
+       </div>
+       <div class="bg-white/10 rounded-2xl px-6 py-4">
+        <div id="resultScore" class="text-3xl font-900 text-yellow-400"></div>
+        <div class="text-white/60 text-xs">
+         Điểm / 10
+        </div>
+       </div>
+       <div class="bg-white/10 rounded-2xl px-6 py-4">
+        <div id="resultTime" class="text-3xl font-900 text-indigo-400"></div>
+        <div class="text-white/60 text-xs">
+         Thời gian
+        </div>
+       </div>
+      </div>
+     </div>
+     <div id="reviewContainer" class="space-y-3 mb-6"></div>
+     <div class="flex gap-3"><button id="retryBtn" class="flex-1 py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-700 hover:from-indigo-600 hover:to-purple-700 transition active:scale-95">🔄 Làm lại</button> <button id="toSummaryBtn" class="flex-1 py-3 rounded-xl bg-white/10 border border-white/20 text-white font-700 hover:bg-white/15 transition active:scale-95">📊 Bảng tổng hợp</button>
+     </div>
+    </div>
+   </div>
+   <div id="summaryScreen" class="screen min-h-full items-center p-4 relative z-10">
+    <div class="w-full max-w-4xl mx-auto py-8 fade-in">
+     <div class="flex items-center justify-between mb-4">
+      <h2 class="text-white text-xl font-800">📊 Bảng Tổng Hợp Kết Quả</h2><button id="backBtn" class="px-4 py-2 rounded-xl bg-white/10 border border-white/10 text-white text-sm font-600 hover:bg-white/15 transition">← Quay lại</button>
+     </div>
+     <div class="overflow-x-auto rounded-2xl border border-white/20">
+      <table class="w-full text-sm">
+       <thead>
+        <tr class="bg-white/10 text-white/80">
+         <th class="px-3 py-3 text-left font-700">STT</th>
+         <th class="px-3 py-3 text-left font-700">Họ tên</th>
+         <th class="px-3 py-3 text-left font-700">Lớp</th>
+         <th class="px-3 py-3 text-center font-700">Đúng</th>
+         <th class="px-3 py-3 text-center font-700">Điểm</th>
+         <th class="px-3 py-3 text-left font-700">Thời gian nộp</th>
+        </tr>
+       </thead>
+       <tbody id="summaryBody" class="text-white/70"></tbody>
+      </table>
+     </div>
+     <div id="emptyMsg" class="text-center text-white/40 py-8 hidden">
+      Chưa có kết quả nào.
+     </div><button id="clearBtn" class="mt-4 px-4 py-2 rounded-xl bg-red-500/20 border border-red-500/30 text-red-400 text-sm font-600 hover:bg-red-500/30 transition">🗑 Xóa toàn bộ kết quả</button>
+     <div id="confirmClear" class="hidden mt-3 bg-red-500/10 border border-red-500/20 rounded-xl p-4 text-center">
+      <p class="text-red-300 text-sm mb-3">Bạn chắc chắn muốn xóa tất cả kết quả?</p><button id="confirmYes" class="px-4 py-2 rounded-lg bg-red-500 text-white text-sm font-600 mr-2 hover:bg-red-600 transition">Xóa</button> <button id="confirmNo" class="px-4 py-2 rounded-lg bg-white/10 text-white text-sm font-600 hover:bg-white/15 transition">Hủy</button>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+const vocabData = [
+  { word: "passport", meaning: "hộ chiếu" },
+  { word: "pavement", meaning: "vỉa hè" },
+  { word: "payment", meaning: "sự chi trả, thanh toán" },
+  { word: "peak", meaning: "đỉnh cao" },
+  { word: "penguin", meaning: "chim cánh cụt" },
+  { word: "percent", meaning: "phần trăm" },
+  { word: "permit", meaning: "cho phép" },
+  { word: "permission", meaning: "sự cho phép" },
+  { word: "permissive", meaning: "dễ dãi, thoải mái" },
+  { word: "permissible", meaning: "được phép" },
+  { word: "personal", meaning: "riêng tư, cá nhân" },
+  { word: "photocopier", meaning: "máy phôtô" },
+  { word: "physical", meaning: "thuộc vật chất, thuộc thân thể" },
+  { word: "physically", meaning: "về mặt thể chất" },
+  { word: "physics", meaning: "vật lý" },
+  { word: "physician", meaning: "bác sĩ" },
+  { word: "physicist", meaning: "nhà vật lý" },
+  { word: "pickpocket", meaning: "kẻ móc túi" },
+  { word: "plain", meaning: "đơn giản, trơn" },
+  { word: "planet", meaning: "hành tinh" },
+  { word: "plastic", meaning: "nhựa" },
+  { word: "plateaus", meaning: "cao nguyên" },
+  { word: "pleased", meaning: "vui lòng, hài lòng" },
+  { word: "polar bear", meaning: "gấu Bắc Cực" },
+  { word: "pole", meaning: "cực, cột" },
+  { word: "police-officer", meaning: "sĩ quan cảnh sát" },
+  { word: "poor posture", meaning: "tư thế xấu, tư thế không đúng" },
+  { word: "portable", meaning: "cầm tay, có thể mang đi" },
+  { word: "possess", meaning: "sở hữu" },
+  { word: "possession", meaning: "vật sở hữu, tài sản" },
+  { word: "pottery", meaning: "đồ gốm, đồ sứ" },
+  { word: "preserve", meaning: "bảo tồn, bảo quản" },
+  { word: "preservation", meaning: "sự bảo tồn, sự bảo quản" },
+  { word: "pressure", meaning: "áp lực, áp suất" },
+  { word: "prey", meaning: "con mồi" },
+  { word: "print material", meaning: "tài liệu in" },
+  { word: "printer", meaning: "máy in" },
+  { word: "privacy", meaning: "sự riêng tư, quyền riêng tư" },
+  { word: "problem-solving skill", meaning: "kỹ năng giải quyết vấn đề" },
+  { word: "process", meaning: "quá trình, quy trình" },
+  { word: "product", meaning: "sản phẩm" },
+  { word: "production", meaning: "sự sản xuất" },
+  { word: "productivity", meaning: "năng suất" },
+  { word: "produce", meaning: "sản xuất" },
+  { word: "producer", meaning: "nhà sản xuất" },
+  { word: "professor", meaning: "giáo sư" },
+  { word: "property", meaning: "tài sản" },
+  { word: "propose", meaning: "đề xuất, cầu hôn" },
+  { word: "protect", meaning: "bảo vệ" },
+  { word: "protection", meaning: "sự bảo vệ" },
+  { word: "public transport", meaning: "giao thông công cộng" },
+  { word: "public amenity", meaning: "tiện ích công cộng" },
+  { word: "rainfall", meaning: "lượng mưa" },
+  { word: "rainforest", meaning: "rừng mưa nhiệt đới" },
+  { word: "recognize", meaning: "nhận ra" },
+  { word: "recognition", meaning: "sự công nhận" },
+  { word: "reference", meaning: "tài liệu tham khảo" },
+  { word: "reflect", meaning: "phản ánh, phản chiếu" },
+  { word: "reliable", meaning: "đáng tin cậy" },
+  { word: "relic", meaning: "di tích, di vật" },
+  { word: "repeat", meaning: "lặp lại, nhắc lại" },
+  { word: "repetition", meaning: "sự lặp đi lặp lại" },
+  { word: "repetitive", meaning: "có tính lặp đi lặp lại" },
+  { word: "replace", meaning: "thay thế" },
+  { word: "reptile", meaning: "loài bò sát" },
+  { word: "resident", meaning: "người dân, cư dân" },
+  { word: "risky", meaning: "mạo hiểm" },
+  { word: "robot", meaning: "người máy" },
+  { word: "robotics", meaning: "khoa học người máy" },
+  { word: "robotic", meaning: "thuộc người máy" },
+  { word: "robotically", meaning: "bằng rô-bốt" },
+  { word: "rocky", meaning: "lởm chởm đá, bằng đá" },
+  { word: "rocky cliff", meaning: "vách núi đá" },
+  { word: "royal", meaning: "hoàng gia" },
+  { word: "rubber", meaning: "cao su" },
+  { word: "rubbish", meaning: "rác rưởi" },
+  { word: "ruinous site", meaning: "địa điểm đổ nát" },
+  { word: "rush hour", meaning: "giờ cao điểm" },
+  { word: "safari", meaning: "cuộc đi săn, hành trình việt dã" },
+  { word: "sand dune", meaning: "cồn cát, đồi cát" },
+  { word: "satellite", meaning: "vệ tinh" },
+  { word: "scan", meaning: "quét" },
+  { word: "scanner", meaning: "máy quét" },
+  { word: "scenery", meaning: "phong cảnh" },
+  { word: "schedule", meaning: "lịch trình" },
+  { word: "science", meaning: "khoa học" },
+  { word: "scientist", meaning: "nhà khoa học" },
+  { word: "scientific", meaning: "mang tính khoa học" },
+  { word: "scientifically", meaning: "một cách khoa học" },
+  { word: "seafood", meaning: "hải sản, thủy sản" },
+  { word: "self-guided tour", meaning: "chuyến tham quan tự túc" },
+  { word: "self-portrait", meaning: "chân dung tự họa" },
+  { word: "session", meaning: "phiên, khóa, buổi" },
+  { word: "shop assistant", meaning: "nhân viên bán hàng" },
+  { word: "shopping holiday", meaning: "ngày lễ mua sắm" },
+  { word: "significant", meaning: "đáng kể, quan trọng" },
+  { word: "significance", meaning: "ý nghĩa, sự quan trọng" },
+  { word: "significantly", meaning: "đáng kể, đáng chú ý" },
+  { word: "slippery", meaning: "trơn trượt" },
+  { word: "smartwatch", meaning: "đồng hồ thông minh" },
+  { word: "smooth trip", meaning: "chuyến đi suôn sẻ" },
+  { word: "snow-covered", meaning: "tuyết phủ" },
+  { word: "software engineer", meaning: "kỹ sư phần mềm" },
+  { word: "solar system", meaning: "hệ mặt trời" },
+  { word: "soldier", meaning: "binh sĩ, người lính" },
+  { word: "souvenir", meaning: "quà lưu niệm" },
+  { word: "specialty food", meaning: "món ăn đặc sản" },
+  { word: "sports tourism", meaning: "du lịch thể thao" },
+  { word: "squirrel", meaning: "con sóc" }
+];
+
+function createQuizFromVocab(vocabList) {
+  const quizQuestions = [];
+  vocabList.forEach((item, idx) => {
+    quizQuestions.push({
+      word: item.word,
+      correctMeaning: item.meaning,
+      correctIdx: 0
+    });
+  });
+  return quizQuestions;
+}
+
+let quizData = createQuizFromVocab(vocabData);
+
+function generateOptions(correctMeaning, allMeanings, index) {
+  const options = [correctMeaning];
+  const shuffled = [...allMeanings].filter(m => m !== correctMeaning).sort(() => Math.random() - 0.5);
+  options.push(...shuffled.slice(0, 3));
+  
+  const shuffledOptions = [];
+  const indices = [0, 1, 2, 3].sort(() => Math.random() - 0.5);
+  let correctIdx = 0;
+  
+  indices.forEach((i, pos) => {
+    shuffledOptions.push(options[i]);
+    if (i === 0) correctIdx = pos;
+  });
+  
+  return { options: shuffledOptions, correctIdx };
+}
+
+let answers = {};
+let timerInterval;
+let startTime;
+let studentName = "";
+let studentClass = "";
+let allMeanings = vocabData.map(v => v.meaning);
+
+const defaultConfig = {
+  quiz_title: "TRẮC NGHIỆM TIẾNG ANH 9 VÀO 10",
+  subtitle: "Vocab 3 - Từ Vựng (136 câu)",
+  bg_color: "#0f172a",
+  surface_color: "#1e293b",
+  text_color: "#e2e8f0",
+  primary_color: "#6366f1",
+  accent_color: "#10b981",
+  font_family: "Nunito",
+  font_size: 16
+};
+
+function shuffleArray(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function createQuizUI() {
+  answers = {};
+  const container = document.getElementById('questionsContainer');
+  container.innerHTML = '';
+  const nav = document.getElementById('qNav');
+  nav.innerHTML = '';
+  
+  quizData.forEach((q, i) => {
+    const nb = document.createElement('div');
+    nb.className = 'q-num bg-white/10 text-white/50';
+    nb.textContent = i + 1;
+    nb.id = 'qnav-' + i;
+    nb.onclick = () => document.getElementById('q-' + i).scrollIntoView({ behavior: 'smooth', block: 'center' });
+    nav.appendChild(nb);
+
+    const { options, correctIdx } = generateOptions(q.correctMeaning, allMeanings, i);
+    
+    const card = document.createElement('div');
+    card.className = 'bg-white/5 border border-white/10 rounded-2xl p-5 fade-in';
+    card.id = 'q-' + i;
+    
+    card.innerHTML = `<div class="flex gap-3 mb-3"><span class="bg-indigo-500/20 text-indigo-300 font-800 text-sm px-3 py-1 rounded-lg whitespace-nowrap">Câu ${i+1}</span><p class="text-white/90 font-600 text-sm leading-relaxed">${q.word}</p></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="opts-${i}"></div>`;
+    card.dataset.correctIdx = correctIdx;
+    
+    const optsDiv = card.querySelector(`#opts-${i}`);
+    const labels = ['A', 'B', 'C', 'D'];
+    
+    options.forEach((o, j) => {
+      const btn = document.createElement('button');
+      btn.className = 'opt-btn w-full text-left px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white/80 text-sm font-600 hover:bg-white/10';
+      btn.innerHTML = `<span class="font-800 text-indigo-400 mr-2">${labels[j]}.</span>${o}`;
+      btn.dataset.optIdx = j;
+      btn.onclick = () => selectAnswer(i, j, optsDiv, labels);
+      optsDiv.appendChild(btn);
+    });
+    
+    container.appendChild(card);
+  });
+  
+  updateProgress();
+}
+
+function selectAnswer(qIdx, optIdx, container, labels) {
+  answers[qIdx] = optIdx;
+  const btns = container.querySelectorAll('.opt-btn');
+  btns.forEach((b, i) => {
+    if (i === optIdx) {
+      b.className = 'opt-btn w-full text-left px-4 py-3 rounded-xl bg-indigo-500/20 border-2 border-indigo-400 text-white text-sm font-600';
+    } else {
+      b.className = 'opt-btn w-full text-left px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white/80 text-sm font-600 hover:bg-white/10';
+    }
+  });
+  const nav = document.getElementById('qnav-' + qIdx);
+  nav.className = 'q-num bg-indigo-500/30 text-indigo-300';
+  updateProgress();
+}
+
+function updateProgress() {
+  const count = Object.keys(answers).length;
+  document.getElementById('answeredCount').textContent = count;
+  document.getElementById('progressBar').style.width = (count / quizData.length * 100) + '%';
+}
+
+function startTimer() {
+  startTime = Date.now();
+  timerInterval = setInterval(() => {
+    const elapsed = Math.floor((Date.now() - startTime) / 1000);
+    const m = String(Math.floor(elapsed / 60)).padStart(2, '0');
+    const s = String(elapsed % 60).padStart(2, '0');
+    document.getElementById('timerDisplay').textContent = `⏱ ${m}:${s}`;
+  }, 1000);
+}
+
+function submitQuiz() {
+  clearInterval(timerInterval);
+  const elapsed = Math.floor((Date.now() - startTime) / 1000);
+  const m = String(Math.floor(elapsed / 60)).padStart(2, '0');
+  const s = String(elapsed % 60).padStart(2, '0');
+  const timeStr = `${m}:${s}`;
+  
+  let correct = 0;
+  quizData.forEach((q, i) => {
+    const userAns = answers[i];
+    if (userAns !== undefined) {
+      const cards = document.querySelectorAll('[id^="q-"]');
+      const correctIdx = parseInt(cards[i].dataset.correctIdx);
+      if (userAns === correctIdx) correct++;
+    }
+  });
+  
+  const score = Math.round(correct / quizData.length * 100) / 10;
+  document.getElementById('resultCorrect').textContent = correct + '/' + quizData.length;
+  document.getElementById('resultScore').textContent = score.toFixed(1);
+  document.getElementById('resultTime').textContent = timeStr;
+  document.getElementById('resultName').textContent = `${studentName} - ${studentClass}`;
+  
+  const emoji = score >= 8 ? '🎉' : score >= 5 ? '👍' : '💪';
+  document.getElementById('resultEmoji').textContent = emoji;
+
+  const rc = document.getElementById('reviewContainer');
+  rc.innerHTML = '';
+  const labels = ['A', 'B', 'C', 'D'];
+  
+  quizData.forEach((q, i) => {
+    const userOptIdx = answers[i];
+    const cards = document.querySelectorAll('[id^="q-"]');
+    const correctOptIdx = parseInt(cards[i].dataset.correctIdx);
+    const isCorrect = userOptIdx === correctOptIdx;
+    
+    const optsDiv = cards[i].querySelector(`#opts-${i}`);
+    const allBtns = optsDiv.querySelectorAll('.opt-btn');
+    let userAnsText = 'Không trả lời';
+    let userLabel = '—';
+    
+    if (userOptIdx !== undefined) {
+      userAnsText = allBtns[userOptIdx].textContent.replace(/[A-D]\./, '').trim();
+      userLabel = labels[userOptIdx];
+    }
+    
+    let correctAnsText = '';
+    if (correctOptIdx !== undefined && allBtns[correctOptIdx]) {
+      correctAnsText = allBtns[correctOptIdx].textContent.replace(/[A-D]\./, '').trim();
+    }
+    const correctLabel = labels[correctOptIdx];
+    
+    const div = document.createElement('div');
+    div.className = `rounded-xl p-4 border text-sm ${isCorrect ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-red-500/10 border-red-500/30'}`;
+    
+    div.innerHTML = `<div class="flex items-start gap-2 mb-2"><span class="font-800 ${isCorrect ? 'text-emerald-400' : 'text-red-400'}">${isCorrect ? '✓' : '✗'} Câu ${i+1}:</span><span class="text-white/80">${q.word}</span></div><div class="ml-6 space-y-1"><div class="text-white/60">Bạn chọn: <span class="font-700 ${isCorrect ? 'text-emerald-400' : 'text-red-400'}">${userLabel}. ${userAnsText}</span></div>${!isCorrect ? `<div class="text-emerald-400 font-600">Đáp án đúng: ${correctLabel}. ${correctAnsText}</div>` : ''}</div>`;
+    rc.appendChild(div);
+  });
+
+  const results = JSON.parse(localStorage.getItem('quizResults') || '[]');
+  results.push({
+    name: studentName,
+    cls: studentClass,
+    correct,
+    score: score.toFixed(1),
+    time: new Date().toLocaleString('vi-VN')
+  });
+  localStorage.setItem('quizResults', JSON.stringify(results));
+  
+  showScreen('resultScreen');
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function loadSummary() {
+  const results = JSON.parse(localStorage.getItem('quizResults') || '[]');
+  const tbody = document.getElementById('summaryBody');
+  tbody.innerHTML = '';
+  const empty = document.getElementById('emptyMsg');
+  
+  if (!results.length) {
+    empty.classList.remove('hidden');
+    return;
+  }
+  
+  empty.classList.add('hidden');
+  results.forEach((r, i) => {
+    const tr = document.createElement('tr');
+    tr.className = 'border-t border-white/5 hover:bg-white/5';
+    tr.innerHTML = `<td class="px-3 py-2">${i+1}</td><td class="px-3 py-2 font-600">${r.name}</td><td class="px-3 py-2">${r.cls}</td><td class="px-3 py-2 text-center font-700 text-emerald-400">${r.correct}/136</td><td class="px-3 py-2 text-center font-700 text-yellow-400">${r.score}</td><td class="px-3 py-2 text-white/50">${r.time}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+document.getElementById('startBtn').onclick = () => {
+  const n = document.getElementById('nameInput').value.trim();
+  const c = document.getElementById('classInput').value.trim();
+  if (!n || !c) {
+    document.getElementById('loginError').classList.remove('hidden');
+    return;
+  }
+  document.getElementById('loginError').classList.add('hidden');
+  studentName = n;
+  studentClass = c;
+  document.getElementById('studentLabel').textContent = `${n} - ${c}`;
+  createQuizUI();
+  startTimer();
+  showScreen('quizScreen');
+};
+
+document.getElementById('submitBtn').onclick = submitQuiz;
+document.getElementById('retryBtn').onclick = () => {
+  document.getElementById('nameInput').value = '';
+  document.getElementById('classInput').value = '';
+  showScreen('loginScreen');
+};
+document.getElementById('toSummaryBtn').onclick = () => {
+  loadSummary();
+  showScreen('summaryScreen');
+};
+document.getElementById('viewResultsBtn').onclick = () => {
+  loadSummary();
+  showScreen('summaryScreen');
+};
+document.getElementById('backBtn').onclick = () => showScreen('loginScreen');
+document.getElementById('clearBtn').onclick = () => document.getElementById('confirmClear').classList.remove('hidden');
+document.getElementById('confirmNo').onclick = () => document.getElementById('confirmClear').classList.add('hidden');
+document.getElementById('confirmYes').onclick = () => {
+  localStorage.removeItem('quizResults');
+  document.getElementById('confirmClear').classList.add('hidden');
+  loadSummary();
+};
+
+window.elementSdk.init({
+  defaultConfig,
+  onConfigChange: async (config) => {
+    const t = config.quiz_title || defaultConfig.quiz_title;
+    const s = config.subtitle || defaultConfig.subtitle;
+    const bg = config.bg_color || defaultConfig.bg_color;
+    const surf = config.surface_color || defaultConfig.surface_color;
+    const txt = config.text_color || defaultConfig.text_color;
+    const pri = config.primary_color || defaultConfig.primary_color;
+    const acc = config.accent_color || defaultConfig.accent_color;
+    const ff = config.font_family || defaultConfig.font_family;
+    const fs = config.font_size || defaultConfig.font_size;
+    
+    document.getElementById('mainTitle').textContent = t;
+    document.getElementById('mainSubtitle').textContent = s;
+    document.body.style.background = bg;
+    document.body.style.fontFamily = `${ff}, Nunito, sans-serif`;
+    document.body.style.fontSize = fs + 'px';
+    document.body.style.color = txt;
+  },
+  mapToCapabilities: (config) => ({
+    recolorables: [
+      {
+        get: () => config.bg_color || defaultConfig.bg_color,
+        set: v => {
+          config.bg_color = v;
+          window.elementSdk.setConfig({ bg_color: v });
+        }
+      },
+      {
+        get: () => config.surface_color || defaultConfig.surface_color,
+        set: v => {
+          config.surface_color = v;
+          window.elementSdk.setConfig({ surface_color: v });
+        }
+      },
+      {
+        get: () => config.text_color || defaultConfig.text_color,
+        set: v => {
+          config.text_color = v;
+          window.elementSdk.setConfig({ text_color: v });
+        }
+      },
+      {
+        get: () => config.primary_color || defaultConfig.primary_color,
+        set: v => {
+          config.primary_color = v;
+          window.elementSdk.setConfig({ primary_color: v });
+        }
+      },
+      {
+        get: () => config.accent_color || defaultConfig.accent_color,
+        set: v => {
+          config.accent_color = v;
+          window.elementSdk.setConfig({ accent_color: v });
+        }
+      }
+    ],
+    borderables: [],
+    fontEditable: {
+      get: () => config.font_family || defaultConfig.font_family,
+      set: v => {
+        config.font_family = v;
+        window.elementSdk.setConfig({ font_family: v });
+      }
+    },
+    fontSizeable: {
+      get: () => config.font_size || defaultConfig.font_size,
+      set: v => {
+        config.font_size = v;
+        window.elementSdk.setConfig({ font_size: v });
+      }
+    }
+  }),
+  mapToEditPanelValues: (config) => new Map([
+    ["quiz_title", config.quiz_title || defaultConfig.quiz_title],
+    ["subtitle", config.subtitle || defaultConfig.subtitle]
+  ])
+});
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9f093458e4713947',t:'MTc3NjkwODg5MS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
